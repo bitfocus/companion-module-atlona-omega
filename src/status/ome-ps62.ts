@@ -10,10 +10,18 @@ export async function queryInitialStatus(self: ModuleInstance): Promise<void> {
 		self.sendCommand('Version')
 		const deviceVersion = await self.waitForLine(/^\d+\.\d+\.\d+$/, 3000)
 
-		// Query device power status
+		// Query basic device statuses
 		self.sendCommand('PWSTA')
 		const queryPower = await self.waitForLine(/^(PWON|PWOFF)$/i, 3000)
 		const statusPower = queryPower.trim().toUpperCase() === 'PWON' ? 'on' : 'off'
+
+		self.sendCommand('Blink sta')
+		const blinkResponse = await self.waitForLine(/^(Blink on|Blink off)$/i, 3000)
+		const blink = blinkResponse.trim().toLowerCase().replace('blink ', '')
+
+		self.sendCommand('CommaWait sta')
+		const commaWaitResponse = await self.waitForLine(/^(CommaWait on|CommaWait off)$/i, 3000)
+		const commaWait = commaWaitResponse.trim().toLowerCase().replace('commawait ', '')
 
 		self.sendCommand('InputStatus')
 		const inputResponse = await self.waitForLine(/^InputStatus\s*([01]{6})$/i, 3000)
@@ -22,6 +30,14 @@ export async function queryInitialStatus(self: ModuleInstance): Promise<void> {
 			self.log('warn', `Unexpected input status response: ${inputResponse}`)
 			return
 		}
+
+		// Query analog audio output parameters
+		self.sendCommand('SetMono1 sta')
+		const queryAudioOut1Mono = await self.waitForLine(/^(SetMono1 on|SetMono1 off)$/i, 3000)
+		const audioOut1Mono = queryAudioOut1Mono.trim() === 'SetMono1 on' ? 'on' : 'off'
+		self.sendCommand('SetMono2 sta')
+		const queryAudioOut2Mono = await self.waitForLine(/^(SetMono2 on|SetMono2 off)$/i, 3000)
+		const audioOut2Mono = queryAudioOut2Mono.trim() === 'SetMono2 on' ? 'on' : 'off'
 
 		// Query device I/O routing
 		const promiseRoute1 = self.waitForLine(/^x([1-6])AVx1$/i, 3000)
@@ -121,8 +137,24 @@ export async function queryInitialStatus(self: ModuleInstance): Promise<void> {
 			rs232port3Parity = ''
 		}
 
-		/*
+		// Query master audio output mute statusese
+		self.sendCommand('VOUTMute1 sta')
+		const queryVoutMute1 = await self.waitForLine(/^(VOUTMute1 on|VOUTMute1 off)$/i, 3000)
+		const statusAudioOutHDMI = queryVoutMute1.trim().endsWith(' on') ? 'off' : 'on'
 
+		self.sendCommand('VOUTMute2 sta')
+		const queryVoutMute2 = await self.waitForLine(/^(VOUTMute2 on|VOUTMute2 off)$/i, 3000)
+		const statusAudioOutHDBaseT = queryVoutMute2.trim().endsWith(' on') ? 'off' : 'on'
+
+		self.sendCommand('VOUTMute3 sta')
+		const queryVoutMute3 = await self.waitForLine(/^(VOUTMute3 on|VOUTMute3 off)$/i, 3000)
+		const statusAudioOutAnalog1 = queryVoutMute3.trim().endsWith(' on') ? 'off' : 'on'
+
+		self.sendCommand('VOUTMute4 sta')
+		const queryVoutMute4 = await self.waitForLine(/^(VOUTMute4 on|VOUTMute4 off)$/i, 3000)
+		const statusAudioOutAnalog2 = queryVoutMute4.trim().endsWith(' on') ? 'off' : 'on'
+
+		// Query video output enabled status
 		self.sendCommand('x1$ sta')
 		const output1Response = await self.waitForLine(/^x1\$\s*(on|off)$/i, 3000)
 		const output1 = output1Response.match(/^x1\$\s*(on|off)$/i)?.[1].toLowerCase() ?? 'off'
@@ -131,29 +163,19 @@ export async function queryInitialStatus(self: ModuleInstance): Promise<void> {
 		const output2Response = await self.waitForLine(/^x2\$\s*(on|off)$/i, 3000)
 		const output2 = output2Response.match(/^x2\$\s*(on|off)$/i)?.[1].toLowerCase() ?? 'off'
 
-		self.sendCommand('Blink sta')
-		const blinkResponse = await self.waitForLine(/^(Blink on|Blink off)$/i, 3000)
-		const blink = blinkResponse.trim().toLowerCase().replace('blink ', '')
-
-		self.sendCommand('LRAUD sta')
-		const analogAudioResponse = await self.waitForLine(/^(LRAUD on|LRAUD off)$/i, 3000)
-		const analogAudio = analogAudioResponse.trim().toLowerCase().replace('lraud ', '')
-
-		self.sendCommand('CommaWait sta')
-		const commaWaitResponse = await self.waitForLine(/^(CommaWait on|CommaWait off)$/i, 3000)
-		const commaWait = commaWaitResponse.trim().toLowerCase().replace('commawait ', '')
-
-		*/
-
 		self.setVariableValues({
 			deviceModel,
 			deviceVersion,
+			audioOut1Mono,
+			audioOut2Mono,
 			input1Connected: inputMatch[1] === '1' ? 'connected' : 'not-connected',
 			input2Connected: inputMatch[2] === '1' ? 'connected' : 'not-connected',
 			input3Connected: inputMatch[3] === '1' ? 'connected' : 'not-connected',
 			input4Connected: inputMatch[4] === '1' ? 'connected' : 'not-connected',
 			input5Connected: inputMatch[5] === '1' ? 'connected' : 'not-connected',
 			input6Connected: inputMatch[6] === '1' ? 'connected' : 'not-connected',
+			output1Enabled: output1,
+			output2Enabled: output2,
 			routeOutput1: routeOutputMatch1 ? routeOutputMatch1[1] : '',
 			routeOutput2: routeOutputMatch2 ? routeOutputMatch2[1] : '',
 			rs232consoleBaud,
@@ -172,16 +194,13 @@ export async function queryInitialStatus(self: ModuleInstance): Promise<void> {
 			rs232port3DataBits,
 			rs232port3Parity,
 			rs232port3StopBits,
-			statusPower,
-
-			/*
-			output1Enabled: output1,
-			output2Enabled: output2,
-
+			statusAudioOutAnalog1,
+			statusAudioOutAnalog2,
+			statusAudioOutHDMI,
+			statusAudioOutHDBaseT,
 			statusBlink: blink,
-			statusAudioOutAnalog: analogAudio,
 			statusCommaWait: commaWait,
-			*/
+			statusPower,
 		})
 
 		self.log('info', 'Initial PS62 status query complete, variables updated.')

@@ -3,7 +3,7 @@ import type ModuleInstance from '../main.js'
 
 export type ActionsSchema = {
 	blink: { options: { mode: 'on' | 'off' | 'toggle' } }
-	CommaWait: { options: { mode: 'on' | 'off' | 'toggle' } }
+	commaWait: { options: { mode: 'on' | 'off' | 'toggle' } }
 	lock: { options: Record<string, never> }
 	RS232para: {
 		options: {
@@ -14,15 +14,19 @@ export type ActionsSchema = {
 			stopBits: '1' | '2'
 		}
 	}
-	RS232zone: { options: { port: '1' | '2' | '3'; command: string; lineEnding: '\x0D' | '\x0A' | '\x0D\x0A' } }
+	RS232zone: { options: { port: 'C' | '1' | '2' | '3'; command: string; lineEnding: '\x0D' | '\x0A' | '\x0D\x0A' } }
+	setMono: { options: { output: '1' | '2'; mode: 'on' | 'off' } }
 	unlock: { options: Record<string, never> }
-	/* VOUTMute: { options: { output: '1' | '2'; mode: 'on' | 'off' } } */
-	/* xYAVxZ: { options: { input: '1' | '2' | '3'; output: '1' | '2' } } */
+	// USBMode: { options: { mode: 'follow usb' | 'follow video' | 'manual' } }
+	// USBRoute: { options: { source: '1' | '2' | '3' | '4' | '5' | '6' } }
+	// VOUT: { options: { output: '1' | '2' | '3' | '4'; volume: number } }
+	VOUTMute: { options: { output: '1' | '2' | '3' | '4'; mode: 'on' | 'off' } }
+	// xYAVxZ: { options: { input: '1' | '2' | '3'; output: '1' | '2' } } */
 
 	// The following actions are "Get Status" commands, only necessary for troubleshooting
 	blink_status: { options: Record<string, never> }
 	power_status: { options: Record<string, never> }
-	RS232para_status: { options: { port: 'C' | '1' | '2' | '3' } }
+	// RS232para_status: { options: { port: 'C' | '1' | '2' | '3' } }
 
 	/*  Advanced Actions to Implement Later...
     IPCFG       Displays IP address configuration
@@ -116,7 +120,7 @@ export function UpdateActions(self: ModuleInstance): void {
 			},
 		},
 
-		CommaWait: {
+		commaWait: {
 			name: 'External Device: CommaWait',
 			description:
 				'Enable/Disable a comma adding a 5 second delay between commands sending to an external device. Default is on.',
@@ -212,8 +216,8 @@ export function UpdateActions(self: ModuleInstance): void {
 		},
 
 		RS232para: {
-			name: 'Set RS-232 Parameters for HDBaseT Output',
-			description: 'Set the RS-232 baud rate, data bits, parity, and stop bits for the HDBaseT Output.',
+			name: 'Set RS-232 Parameter Settings',
+			description: 'Set the RS-232 baud rate, data bits, parity, and stop bit parameters.',
 			options: [
 				{
 					id: 'port',
@@ -307,7 +311,7 @@ export function UpdateActions(self: ModuleInstance): void {
 			},
 		},
 
-		RS232para_status: {
+		/* RS232para_status: {
 			name: 'Get RS-232 Parameter Status',
 			sortName: 'zzz Get RS-232 Parameter Status',
 			description: 'Displays the RS-232 parameters for the HDBaseT Output',
@@ -331,7 +335,7 @@ export function UpdateActions(self: ModuleInstance): void {
 					self.log('info', `Querying RS-232 parameters for ${port === 'C' ? 'Console' : `HDBaseT port ${port}`}`)
 					const controller = new AbortController()
 					const responsePromise = self.waitForLine(/^(?:RS232para|CSpara)\[[^\]\r\n]*\]$/i, 3000, controller.signal)
-					const command = port === 'C' ? 'CSpara sta' : `RS232para${port} sta`
+					const command = port === 'C' ? 'CSpara' : `RS232para`
 					if (!self.sendCommand(command)) {
 						controller.abort()
 						try {
@@ -367,7 +371,7 @@ export function UpdateActions(self: ModuleInstance): void {
 					self.log('error', `Failed to retrieve RS-232 parameters: ${err?.message ?? err}`)
 				}
 			},
-		},
+		}, */
 
 		RS232zone: {
 			name: 'Send RS-232 Command',
@@ -378,6 +382,7 @@ export function UpdateActions(self: ModuleInstance): void {
 					type: 'dropdown',
 					label: 'HDBaseT Port',
 					choices: [
+						{ id: 'C', label: 'Console' },
 						{ id: '1', label: 'Input 1' },
 						{ id: '2', label: 'Input 2' },
 						{ id: '3', label: 'Output 1' },
@@ -407,8 +412,13 @@ export function UpdateActions(self: ModuleInstance): void {
 					const cmd = action.options.command
 					const eol = action.options.lineEnding
 					const port = action.options.port
-					self.log('info', `Sending RS-232 Command [${cmd}] to Port ${port}`)
-					self.sendCommand(`RS232zone${port}[${cmd}${eol}]`)
+					if (port !== 'C') {
+						self.log('info', `Sending RS-232 Command [${cmd}] to Port ${port}`)
+						self.sendCommand(`RS232zone${port}[${cmd}${eol}]`)
+					} else {
+						self.log('info', `Sending RS-232 Command [${cmd}] to Console`)
+						self.sendCommand(`CSzone[${cmd}${eol}]`)
+					}
 				} catch (err: any) {
 					self.log('error', `Failed to send RS-232 command: ${err?.message ?? err}`)
 				}
@@ -425,6 +435,94 @@ export function UpdateActions(self: ModuleInstance): void {
 					self.log('info', 'Front panel buttons unlocked')
 				} catch (err: any) {
 					self.log('error', `Failed to unlock front panel buttons: ${err?.message ?? err}`)
+				}
+			},
+		},
+		setMono: {
+			name: 'Set Analog Audio Output DownMix to Mono',
+			description: 'DownMix the analog audio output to mono.',
+			options: [
+				{
+					id: 'output',
+					type: 'dropdown',
+					label: 'Output',
+					default: '1',
+					choices: [
+						{ id: '1', label: 'Analog Audio Out 1' },
+						{ id: '2', label: 'Analog Audio Out 2' },
+					],
+				},
+				{
+					id: 'mode',
+					type: 'dropdown',
+					label: 'Mode',
+					default: 'on',
+					choices: [
+						{ id: 'on', label: 'Mono' },
+						{ id: 'off', label: 'Stereo' },
+					],
+				},
+			],
+			callback: async (action) => {
+				try {
+					const output = action.options.output
+					const mode = action.options.mode
+
+					self.log('info', `Audio Output ${output} set to ${mode}`)
+					self.sendCommand(`SetMono${output} ${mode}`)
+				} catch (err: any) {
+					self.log('error', `Failed to set audio output mono: ${err?.message ?? err}`)
+				}
+			},
+		},
+		VOUTMute: {
+			name: 'HDMI/HDBaseT/Analog Audio Outputs',
+			description: 'Enables or disables the audio outputs.',
+			options: [
+				{
+					id: 'output',
+					type: 'dropdown',
+					label: 'Output',
+					default: '1',
+					choices: [
+						{ id: '1', label: 'HDMI Audio Out' },
+						{ id: '2', label: 'HDBaseT Audio Out' },
+						{ id: '3', label: 'Analog Audio Out 1' },
+						{ id: '4', label: 'Analog Audio Out 2' },
+					],
+				},
+				{
+					id: 'mode',
+					type: 'dropdown',
+					label: 'State',
+					default: 'off',
+					choices: [
+						{ id: 'off', label: 'On' },
+						{ id: 'on', label: 'Off' },
+					],
+				},
+			],
+			callback: async (action) => {
+				try {
+					const output = action.options.output
+					const mode = action.options.mode
+					const names: Record<string, string> = {
+						'1': 'HDMI',
+						'2': 'HDBaseT',
+						'3': 'Analog Audio 1',
+						'4': 'Analog Audio 2',
+					}
+
+					self.log('info', `Output ${output} (${names[output]}) set to ${mode}`)
+					self.sendCommand(`VOUTMute${output} ${mode}`)
+
+					if (output === '1') self.setVariableValues({ statusAudioOutHDMI: mode })
+					else if (output === '2') self.setVariableValues({ statusAudioOutHDBaseT: mode })
+					else if (output === '3') self.setVariableValues({ statusAudioOutAnalog1: mode })
+					else if (output === '4') self.setVariableValues({ statusAudioOutAnalog2: mode })
+					else self.log('warn', `Unknown output ${output}, cannot set variable value.`)
+				} catch (err: any) {
+					self.log('error', `Failed to set audio output mute: ${err?.message ?? err}`)
 				}
 			},
 		},

@@ -2,6 +2,8 @@ import type ModuleInstance from '../main.js'
 import { commonVariableDefinitions } from './common.js'
 
 export type VariablesSchema = {
+	audioOut1Mono: string
+	audioOut2Mono: string
 	input1Connected: string
 	input2Connected: string
 	input3Connected: string
@@ -28,7 +30,11 @@ export type VariablesSchema = {
 	rs232port3DataBits: number
 	rs232port3Parity: string
 	rs232port3StopBits: number
-	statusAudioOutAnalog: string
+	statusAudioOutAnalog1: string
+	statusAudioOutAnalog2: string
+	statusAudioOutHDMI: string
+	statusAudioOutHDBaseT: string
+	statusBlink: string
 	statusCommaWait: string
 	statusPower: string
 }
@@ -36,6 +42,8 @@ export type VariablesSchema = {
 export function UpdateVariableDefinitions(self: ModuleInstance): void {
 	self.setModelVariableDefinitions({
 		...commonVariableDefinitions,
+		audioOut1Mono: { name: 'Audio Output 1 DownMix to Mono (off is Stereo)' },
+		audioOut2Mono: { name: 'Audio Output 2 DownMix to Mono (off is Stereo)' },
 		input1Connected: { name: 'Input 1 Connection Status' },
 		input2Connected: { name: 'Input 2 Connection Status' },
 		input3Connected: { name: 'Input 3 Connection Status' },
@@ -62,7 +70,11 @@ export function UpdateVariableDefinitions(self: ModuleInstance): void {
 		rs232port3DataBits: { name: 'HDBaseT Output RS-232 Data Bits' },
 		rs232port3Parity: { name: 'HDBaseT Output RS-232 Parity' },
 		rs232port3StopBits: { name: 'HDBaseT Output RS-232 Stop Bits' },
-		statusAudioOutAnalog: { name: 'Analog Audio Output status' },
+		statusAudioOutAnalog1: { name: 'Analog Audio Output 1 status (off is Muted)' },
+		statusAudioOutAnalog2: { name: 'Analog Audio Output 2 status (off is Muted)' },
+		statusAudioOutHDMI: { name: 'HDMI Audio Output status (off is Muted)' },
+		statusAudioOutHDBaseT: { name: 'HDBaseT Audio Output status (off is Muted)' },
+		statusBlink: { name: 'Blink status' },
 		statusCommaWait: { name: 'CommaWait status' },
 		statusPower: { name: 'Power status' },
 	})

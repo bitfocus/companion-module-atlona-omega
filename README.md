@@ -22,5 +22,4 @@ See [HELP.md](./companion/HELP.md) and [LICENSE](./LICENSE)
 
 ## Branch "models"
 
-- Add RS232 Status query to PS62 connection sequence
 - Finish actions, variables, feedback, and presets for SW32 and PS62
