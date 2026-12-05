@@ -173,22 +173,39 @@ export async function queryInitialStatus(self: ModuleInstance): Promise<void> {
 			rs232port3Parity = ''
 		}
 
-		// Query master audio output mute statusese
+		// Query master audio output volume and mute statuses
+
+		self.sendCommand('VOUT1 sta')
+		const queryVout1 = await self.waitForLine(/^VOUT1\s+(?:-90|-(?:[1-8][0-9]|[1-9])|(?:10|[0-9]))$/i, 3000)
+		const statusAudioOutVolHDBaseT = parseInt(queryVout1.trim().split(/\s+/)[1], 10)
+
+		self.sendCommand('VOUT2 sta')
+		const queryVout2 = await self.waitForLine(/^VOUT2\s+(?:-90|-(?:[1-8][0-9]|[1-9])|(?:10|[0-9]))$/i, 3000)
+		const statusAudioOutVolHDMI = parseInt(queryVout2.trim().split(/\s+/)[1], 10)
+
+		self.sendCommand('VOUT3 sta')
+		const queryVout3 = await self.waitForLine(/^VOUT3\s+(?:-90|-(?:[1-8][0-9]|[1-9])|(?:10|[0-9]))$/i, 3000)
+		const statusAudioOutVolAnalog1 = parseInt(queryVout3.trim().split(/\s+/)[1], 10)
+
+		self.sendCommand('VOUT4 sta')
+		const queryVout4 = await self.waitForLine(/^VOUT4\s+(?:-90|-(?:[1-8][0-9]|[1-9])|(?:10|[0-9]))$/i, 3000)
+		const statusAudioOutVolAnalog2 = parseInt(queryVout4.trim().split(/\s+/)[1], 10)
+
 		self.sendCommand('VOUTMute1 sta')
 		const queryVoutMute1 = await self.waitForLine(/^(VOUTMute1 on|VOUTMute1 off)$/i, 3000)
-		const statusAudioOutHDMI = queryVoutMute1.trim().endsWith(' on') ? 'off' : 'on'
+		const statusAudioOutMuteHDBaseT = queryVoutMute1.trim().endsWith(' on') ? true : false
 
 		self.sendCommand('VOUTMute2 sta')
 		const queryVoutMute2 = await self.waitForLine(/^(VOUTMute2 on|VOUTMute2 off)$/i, 3000)
-		const statusAudioOutHDBaseT = queryVoutMute2.trim().endsWith(' on') ? 'off' : 'on'
+		const statusAudioOutMuteHDMI = queryVoutMute2.trim().endsWith(' on') ? true : false
 
 		self.sendCommand('VOUTMute3 sta')
 		const queryVoutMute3 = await self.waitForLine(/^(VOUTMute3 on|VOUTMute3 off)$/i, 3000)
-		const statusAudioOutAnalog1 = queryVoutMute3.trim().endsWith(' on') ? 'off' : 'on'
+		const statusAudioOutMuteAnalog1 = queryVoutMute3.trim().endsWith(' on') ? true : false
 
 		self.sendCommand('VOUTMute4 sta')
 		const queryVoutMute4 = await self.waitForLine(/^(VOUTMute4 on|VOUTMute4 off)$/i, 3000)
-		const statusAudioOutAnalog2 = queryVoutMute4.trim().endsWith(' on') ? 'off' : 'on'
+		const statusAudioOutMuteAnalog2 = queryVoutMute4.trim().endsWith(' on') ? true : false
 
 		// Query video output enabled status
 		self.sendCommand('x1$ sta')
@@ -230,10 +247,14 @@ export async function queryInitialStatus(self: ModuleInstance): Promise<void> {
 			rs232port3DataBits,
 			rs232port3Parity,
 			rs232port3StopBits,
-			statusAudioOutAnalog1,
-			statusAudioOutAnalog2,
-			statusAudioOutHDMI,
-			statusAudioOutHDBaseT,
+			statusAudioOutMuteAnalog1,
+			statusAudioOutMuteAnalog2,
+			statusAudioOutMuteHDBaseT,
+			statusAudioOutMuteHDMI,
+			statusAudioOutVolHDBaseT,
+			statusAudioOutVolHDMI,
+			statusAudioOutVolAnalog1,
+			statusAudioOutVolAnalog2,
 			statusBlink: blink,
 			statusCommaWait: commaWait,
 			statusPower,

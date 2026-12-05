@@ -19,8 +19,7 @@ export type ActionsSchema = {
 	unlock: { options: Record<string, never> }
 	USBHostLogic: { options: { mode: 'follow usb' | 'follow video' | 'manual' } }
 	USBHostRoute: { options: { host: '1' | '2' | '3' | '4' | '5' | '6' } }
-	// VOUT: { options: { output: '1' | '2' | '3' | '4'; volume: number } }
-	VOUTMute: { options: { output: '1' | '2' | '3' | '4'; mode: 'on' | 'off' } }
+	VOUT: { options: { output: '1' | '2' | '3' | '4'; volume: number; mute: boolean } }
 	// xYAVxZ: { options: { input: '1' | '2' | '3'; output: '1' | '2' } } */
 
 	// The following actions are "Get Status" commands, only necessary for troubleshooting
@@ -635,9 +634,9 @@ export function UpdateActions(self: ModuleInstance): void {
 			},
 		},
 
-		VOUTMute: {
-			name: 'HDMI/HDBaseT/Analog Audio Outputs',
-			description: 'Enables or disables the audio outputs.',
+		VOUT: {
+			name: 'HDBaseT/HDMI/Analog Audio Output Settings',
+			description: 'Sets the master output volume and mutes of the audio outputs.',
 			options: [
 				{
 					id: 'output',
@@ -645,44 +644,51 @@ export function UpdateActions(self: ModuleInstance): void {
 					label: 'Output',
 					default: '1',
 					choices: [
-						{ id: '1', label: 'HDMI Audio Out' },
-						{ id: '2', label: 'HDBaseT Audio Out' },
+						{ id: '1', label: 'HDBaseT Audio Out' },
+						{ id: '2', label: 'HDMI Audio Out' },
 						{ id: '3', label: 'Analog Audio Out 1' },
 						{ id: '4', label: 'Analog Audio Out 2' },
 					],
 				},
 				{
-					id: 'mode',
-					type: 'dropdown',
-					label: 'State',
-					default: 'off',
-					choices: [
-						{ id: 'off', label: 'On' },
-						{ id: 'on', label: 'Off' },
-					],
+					id: 'volume',
+					type: 'number',
+					label: 'Master Volume',
+					default: 0,
+					min: -90,
+					max: 10,
+					range: true,
+				},
+				{
+					id: 'mute',
+					type: 'checkbox',
+					label: 'Mute',
+					default: false,
 				},
 			],
 			callback: async (action) => {
 				try {
 					const output = action.options.output
-					const mode = action.options.mode
+					const volume = action.options.volume
+					const mute = action.options.mute
 					const names: Record<string, string> = {
-						'1': 'HDMI',
-						'2': 'HDBaseT',
+						'1': 'HDBaseT',
+						'2': 'HDMI',
 						'3': 'Analog Audio 1',
 						'4': 'Analog Audio 2',
 					}
 
-					self.log('info', `Output ${output} (${names[output]}) set to ${mode}`)
-					self.sendCommand(`VOUTMute${output} ${mode}`)
+					self.log('info', `Output ${output} (${names[output]}) set to ${volume}`)
+					self.sendCommand(`VOUT${output} ${volume}`)
+					self.sendCommand(`VOUTMute${output} ${mute ? 'on' : 'off'}`)
 
-					if (output === '1') self.setVariableValues({ statusAudioOutHDMI: mode })
-					else if (output === '2') self.setVariableValues({ statusAudioOutHDBaseT: mode })
-					else if (output === '3') self.setVariableValues({ statusAudioOutAnalog1: mode })
-					else if (output === '4') self.setVariableValues({ statusAudioOutAnalog2: mode })
+					if (output === '1') self.setVariableValues({ statusAudioOutMuteHDBaseT: mute })
+					else if (output === '2') self.setVariableValues({ statusAudioOutMuteHDMI: mute })
+					else if (output === '3') self.setVariableValues({ statusAudioOutMuteAnalog1: mute })
+					else if (output === '4') self.setVariableValues({ statusAudioOutMuteAnalog2: mute })
 					else self.log('warn', `Unknown output ${output}, cannot set variable value.`)
 				} catch (err: any) {
-					self.log('error', `Failed to set audio output mute: ${err?.message ?? err}`)
+					self.log('error', `Failed to set audio output volume: ${err?.message ?? err}`)
 				}
 			},
 		},

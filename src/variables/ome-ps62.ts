@@ -30,10 +30,14 @@ export type VariablesSchema = {
 	rs232port3DataBits: number
 	rs232port3Parity: string
 	rs232port3StopBits: number
-	statusAudioOutAnalog1: string
-	statusAudioOutAnalog2: string
-	statusAudioOutHDMI: string
-	statusAudioOutHDBaseT: string
+	statusAudioOutMuteAnalog1: boolean
+	statusAudioOutMuteAnalog2: boolean
+	statusAudioOutMuteHDBaseT: boolean
+	statusAudioOutMuteHDMI: boolean
+	statusAudioOutVolHDBaseT: number
+	statusAudioOutVolHDMI: number
+	statusAudioOutVolAnalog1: number
+	statusAudioOutVolAnalog2: number
 	statusBlink: string
 	statusCommaWait: string
 	statusPower: string
@@ -72,10 +76,14 @@ export function UpdateVariableDefinitions(self: ModuleInstance): void {
 		rs232port3DataBits: { name: 'HDBaseT Output RS-232 Data Bits' },
 		rs232port3Parity: { name: 'HDBaseT Output RS-232 Parity' },
 		rs232port3StopBits: { name: 'HDBaseT Output RS-232 Stop Bits' },
-		statusAudioOutAnalog1: { name: 'Analog Audio Output 1 status (off is Muted)' },
-		statusAudioOutAnalog2: { name: 'Analog Audio Output 2 status (off is Muted)' },
-		statusAudioOutHDMI: { name: 'HDMI Audio Output status (off is Muted)' },
-		statusAudioOutHDBaseT: { name: 'HDBaseT Audio Output status (off is Muted)' },
+		statusAudioOutMuteAnalog1: { name: 'Analog Audio Output 1 Mute status' },
+		statusAudioOutMuteAnalog2: { name: 'Analog Audio Output 2 Mute status' },
+		statusAudioOutMuteHDBaseT: { name: 'HDBaseT Audio Output Mute status)' },
+		statusAudioOutMuteHDMI: { name: 'HDMI Audio Output Mute status' },
+		statusAudioOutVolHDBaseT: { name: 'HDBaseT Audio Output Master Volume' },
+		statusAudioOutVolHDMI: { name: 'HDMI Audio Output Master Volume' },
+		statusAudioOutVolAnalog1: { name: 'Analog Audio Output 1 Master Volume' },
+		statusAudioOutVolAnalog2: { name: 'Analog Audio Output 2 Master Volume' },
 		statusBlink: { name: 'Blink status' },
 		statusCommaWait: { name: 'CommaWait status' },
 		statusPower: { name: 'Power status' },
