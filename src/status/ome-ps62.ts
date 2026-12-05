@@ -31,6 +31,42 @@ export async function queryInitialStatus(self: ModuleInstance): Promise<void> {
 			return
 		}
 
+		// Query USB Host Configuration
+		self.sendCommand('UsbMode sta')
+		const queryUsbHostLogic = await self.waitForLine(/^(UsbMode 0|UsbMode 1|UsbMode 2)$/i, 3000)
+		let statusUsbHostLogic = ''
+		if (queryUsbHostLogic.toLowerCase() === 'usbmode 0') {
+			statusUsbHostLogic = 'follow-usb'
+		} else if (queryUsbHostLogic.toLowerCase() === 'usbmode 2') {
+			statusUsbHostLogic = 'follow-video'
+		} else if (queryUsbHostLogic.toLowerCase() === 'usbmode 1') {
+			statusUsbHostLogic = 'manual'
+		} else {
+			self.log('warn', `Unexpected USB Host Logic response: ${queryUsbHostLogic}`)
+		}
+
+		self.sendCommand('UsbRoute sta')
+		const queryUsbHostRoute = await self.waitForLine(
+			/^(UsbRoute 1|UsbRoute 2|UsbRoute 3|UsbRoute 4|UsbRoute 5|UsbRoute 6)$/i,
+			3000,
+		)
+		let statusUsbHostRoute = ''
+		if (queryUsbHostRoute.toLowerCase() === 'usbroute 1') {
+			statusUsbHostRoute = '1'
+		} else if (queryUsbHostRoute.toLowerCase() === 'usbroute 2') {
+			statusUsbHostRoute = '2'
+		} else if (queryUsbHostRoute.toLowerCase() === 'usbroute 3') {
+			statusUsbHostRoute = '3'
+		} else if (queryUsbHostRoute.toLowerCase() === 'usbroute 4') {
+			statusUsbHostRoute = '4'
+		} else if (queryUsbHostRoute.toLowerCase() === 'usbroute 5') {
+			statusUsbHostRoute = '5'
+		} else if (queryUsbHostRoute.toLowerCase() === 'usbroute 6') {
+			statusUsbHostRoute = '6'
+		} else {
+			self.log('warn', `Unexpected USB Host Route response: ${queryUsbHostRoute}`)
+		}
+
 		// Query analog audio output parameters
 		self.sendCommand('SetMono1 sta')
 		const queryAudioOut1Mono = await self.waitForLine(/^(SetMono1 on|SetMono1 off)$/i, 3000)
@@ -201,6 +237,8 @@ export async function queryInitialStatus(self: ModuleInstance): Promise<void> {
 			statusBlink: blink,
 			statusCommaWait: commaWait,
 			statusPower,
+			statusUsbHostLogic,
+			statusUsbHostRoute,
 		})
 
 		self.log('info', 'Initial PS62 status query complete, variables updated.')

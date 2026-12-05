@@ -17,8 +17,8 @@ export type ActionsSchema = {
 	RS232zone: { options: { port: 'C' | '1' | '2' | '3'; command: string; lineEnding: '\x0D' | '\x0A' | '\x0D\x0A' } }
 	setMono: { options: { output: '1' | '2'; mode: 'on' | 'off' } }
 	unlock: { options: Record<string, never> }
-	// USBMode: { options: { mode: 'follow usb' | 'follow video' | 'manual' } }
-	// USBRoute: { options: { source: '1' | '2' | '3' | '4' | '5' | '6' } }
+	USBHostLogic: { options: { mode: 'follow usb' | 'follow video' | 'manual' } }
+	USBHostRoute: { options: { host: '1' | '2' | '3' | '4' | '5' | '6' } }
 	// VOUT: { options: { output: '1' | '2' | '3' | '4'; volume: number } }
 	VOUTMute: { options: { output: '1' | '2' | '3' | '4'; mode: 'on' | 'off' } }
 	// xYAVxZ: { options: { input: '1' | '2' | '3'; output: '1' | '2' } } */
@@ -438,6 +438,7 @@ export function UpdateActions(self: ModuleInstance): void {
 				}
 			},
 		},
+
 		setMono: {
 			name: 'Set Analog Audio Output DownMix to Mono',
 			description: 'DownMix the analog audio output to mono.',
@@ -475,6 +476,165 @@ export function UpdateActions(self: ModuleInstance): void {
 				}
 			},
 		},
+
+		USBHostLogic: {
+			name: 'USB Host Mode',
+			description: 'Sets the USB Host for the unit.',
+			options: [
+				{
+					id: 'mode',
+					type: 'dropdown',
+					label: 'Mode',
+					default: 'follow usb',
+					choices: [
+						{ id: 'follow usb', label: 'Follow USB' },
+						{ id: 'follow video', label: 'Follow Video' },
+						{ id: 'manual', label: 'Manual (See "USB Route" Action)' },
+					],
+				},
+			],
+			callback: async (action) => {
+				const mode = action.options.mode
+				if (mode === 'follow usb') {
+					self.log('info', 'USB Host set to Follow USB')
+					self.sendCommand('UsbMode 0')
+					self.setVariableValues({ statusUsbHostLogic: 'follow-usb' })
+					return
+				}
+
+				if (mode === 'follow video') {
+					self.log('info', 'USB mode set to Follow Video')
+					self.sendCommand('UsbMode 2')
+					self.setVariableValues({ statusUsbHostLogic: 'follow-video' })
+					return
+				}
+
+				if (mode === 'manual') {
+					self.log('info', 'USB mode set to Manual')
+					self.sendCommand('UsbMode 1')
+					self.setVariableValues({ statusUsbHostLogic: 'manual' })
+					return
+				}
+			},
+		},
+
+		USBHostRoute: {
+			name: 'USB Host Route',
+			description: 'Sets the routing state of the USB host.',
+			options: [
+				{
+					id: 'host',
+					type: 'dropdown',
+					label: 'Host',
+					default: '1',
+					choices: [
+						{ id: '1', label: 'USB Host 1' },
+						{ id: '2', label: 'USB Host 2' },
+						{ id: '3', label: 'HDBaseT Output' },
+						{ id: '4', label: 'USB-C Port' },
+						{ id: '5', label: 'HDBaseT Input 1' },
+						{ id: '6', label: 'HDBaseT Input 2' },
+					],
+				},
+			],
+			callback: async (action) => {
+				try {
+					const host = action.options.host
+					if (host === '1') {
+						const usbHostRouteResponse = self.waitForLine(
+							/^(UsbRoute 1|Connected Cat device does not support USB\.)$/i,
+							3000,
+						)
+						self.sendCommand('UsbRoute 1')
+						if ((await usbHostRouteResponse).toLowerCase() === 'connected cat device does not support usb.') {
+							self.log('warn', 'Remote HDBaseT connection does not support USB')
+							return
+						}
+						self.log('info', 'USB Host route set to USB Host 1')
+						self.setVariableValues({ statusUsbHostRoute: '1' })
+						return
+					}
+
+					if (host === '2') {
+						const usbHostRouteResponse = self.waitForLine(
+							/^(UsbRoute 2|Connected Cat device does not support USB\.)$/i,
+							3000,
+						)
+						self.sendCommand('UsbRoute 2')
+						if ((await usbHostRouteResponse).toLowerCase() === 'connected cat device does not support usb.') {
+							self.log('warn', 'Remote HDBaseT connection does not support USB')
+							return
+						}
+						self.log('info', 'USB Host route set to USB Host 2')
+						self.setVariableValues({ statusUsbHostRoute: '2' })
+						return
+					}
+
+					if (host === '3') {
+						const usbHostRouteResponse = self.waitForLine(
+							/^(UsbRoute 3|Connected Cat device does not support USB\.)$/i,
+							3000,
+						)
+						self.sendCommand('UsbRoute 3')
+						if ((await usbHostRouteResponse).toLowerCase() === 'connected cat device does not support usb.') {
+							self.log('warn', 'Remote HDBaseT connection does not support USB')
+							return
+						}
+						self.log('info', 'USB Host route set to Remote USB Host connected to HDBaseT Output')
+						self.setVariableValues({ statusUsbHostRoute: '3' })
+						return
+					}
+
+					if (host === '4') {
+						const usbHostRouteResponse = self.waitForLine(
+							/^(UsbRoute 4|Connected Cat device does not support USB\.)$/i,
+							3000,
+						)
+						self.sendCommand('UsbRoute 4')
+						if ((await usbHostRouteResponse).toLowerCase() === 'connected cat device does not support usb.') {
+							self.log('warn', 'Remote HDBaseT connection does not support USB')
+							return
+						}
+						self.log('info', 'USB Host route set to USB-C port')
+						self.setVariableValues({ statusUsbHostRoute: '4' })
+						return
+					}
+
+					if (host === '5') {
+						const usbHostRouteResponse = self.waitForLine(
+							/^(UsbRoute 5|Connected Cat device does not support USB\.)$/i,
+							3000,
+						)
+						self.sendCommand('UsbRoute 5')
+						if ((await usbHostRouteResponse).toLowerCase() === 'connected cat device does not support usb.') {
+							self.log('warn', 'Remote HDBaseT connection does not support USB')
+							return
+						}
+						self.log('info', 'USB Host route set to Remote USB Host connected to HDBaseT Input 1')
+						self.setVariableValues({ statusUsbHostRoute: '5' })
+						return
+					}
+
+					if (host === '6') {
+						const usbHostRouteResponse = self.waitForLine(
+							/^(UsbRoute 6|Connected Cat device does not support USB\.)$/i,
+							3000,
+						)
+						self.sendCommand('UsbRoute 6')
+						if ((await usbHostRouteResponse).toLowerCase() === 'connected cat device does not support usb.') {
+							self.log('warn', 'Remote HDBaseT connection does not support USB')
+							return
+						}
+						self.log('info', 'USB Host route set to Remote USB Host connected to HDBaseT Input 2')
+						self.setVariableValues({ statusUsbHostRoute: '6' })
+						return
+					}
+				} catch (err: any) {
+					self.log('error', `Failed to set USB Host route: ${err?.message ?? err}`)
+				}
+			},
+		},
+
 		VOUTMute: {
 			name: 'HDMI/HDBaseT/Analog Audio Outputs',
 			description: 'Enables or disables the audio outputs.',

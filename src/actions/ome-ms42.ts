@@ -786,7 +786,7 @@ export function UpdateActions(self: ModuleInstance): void {
 					id: 'mode',
 					type: 'dropdown',
 					label: 'State',
-					default: 'on',
+					default: 'off',
 					choices: [
 						{ id: 'off', label: 'On' },
 						{ id: 'on', label: 'Off' },
@@ -806,7 +806,7 @@ export function UpdateActions(self: ModuleInstance): void {
 					self.sendCommand(`VOUTMute${output} ${mode}`)
 					self.setVariableValues({ [`statusVOUTMute${output}`]: mode })
 				} catch (err: any) {
-					self.log('error', `Failed to set HDMI/HDBaseT audio output mode: ${err?.message ?? err}`)
+					self.log('error', `Failed to set audio output mute: ${err?.message ?? err}`)
 				}
 			},
 		},

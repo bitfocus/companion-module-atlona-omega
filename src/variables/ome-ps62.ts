@@ -37,6 +37,8 @@ export type VariablesSchema = {
 	statusBlink: string
 	statusCommaWait: string
 	statusPower: string
+	statusUsbHostLogic: string
+	statusUsbHostRoute: string
 }
 
 export function UpdateVariableDefinitions(self: ModuleInstance): void {
@@ -77,5 +79,7 @@ export function UpdateVariableDefinitions(self: ModuleInstance): void {
 		statusBlink: { name: 'Blink status' },
 		statusCommaWait: { name: 'CommaWait status' },
 		statusPower: { name: 'Power status' },
+		statusUsbHostLogic: { name: 'USB Host configuration' },
+		statusUsbHostRoute: { name: 'USB Host Route configuration' },
 	})
 }
