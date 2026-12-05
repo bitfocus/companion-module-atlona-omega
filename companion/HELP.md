@@ -21,7 +21,11 @@ The module provides actions for the following commands from the Atlona API:
 
 Actions named `Get ... Status` are intended for manually refreshing variables or troubleshooting. Status variables are also populated automatically when the connection is established.
 
-RS-232 commands can be sent over HDBaseT to a remote device by using the "Send RS-232 Command" action. Configuration of serial baud rate, parity, etc. must be done in the Atlona Web UI for this action to function correctly. Please refer to the remote device's documentation for details on RS-232 setup and accepted commands. A line-ending character must be specified (either a carriage return, line feed, or both).
+## RS-232 Control
+
+Arbitrary RS-232 command strings can be sent over HDBaseT to a remote device by using the "Send RS-232 Command" action. Configuration of serial baud rate, parity, etc. typically must be done in the Atlona Web UI for this action to function correctly. Please refer to the remote device's documentation for details on RS-232 setup and accepted commands. A line-ending character must be specified (either a carriage return, line feed, or both).
+
+Sending commands out of the RS-232 serial port (Euroblock connector) is not currently supported with this module. If you need to send commands via this "proxy" port, please use the Companion module "[Generic: TCP and UDP Requests](https://github.com/bitfocus/companion-module-generic-tcp-udp)", and refer to [this Atlona knowledge base article](https://support.atlona.com/hc/en-us/articles/1500000283021-General-Control-System-programming-TCP-port-9001-TCP-Proxy) to determine the appropriate TCP port to use for any given model. For example: to send commands from the RS-232 port of an AT-OME-MS42, add a new Generic TCP/UDP Request connection, enter the Target IP address of the AT-OME-MS42, enter 9002 as the Target port, and select TCP as the connection method.
 
 ## Variables
 
