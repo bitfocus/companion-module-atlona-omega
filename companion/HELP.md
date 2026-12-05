@@ -6,7 +6,7 @@ This module lets Bitfocus Companion control supported Atlona Omega devices over 
 
 Enter the Atlona device's IP address and Telnet port. The default Telnet port is `23`. The login credentials are the same as those used to connect to the Atlona Web UI. If you have Telnet Login Mode disabled from the Web UI (not recommended, for obvious reasons) the authentication sequence is bypassed, thus login credentials can be left blank.
 
-If "Telnet Timeout" is enabled, the connection to the Companion Host will expire and must be manually reconnected.
+Optional Telnet keepalive can be enabled in the module configuration. While logged in, the module sends a space at the configured interval (90 seconds by default). Set the interval shorter than the Atlona "Telnet Timeout" to prevent the session from expiring.
 
 ## Actions
 
@@ -20,6 +20,12 @@ The module provides actions for the following commands from the Atlona API:
 - USB: Configure USB Host Logic, USB Host Route, and USB VBus power
 
 Actions named `Get ... Status` are intended for manually refreshing variables or troubleshooting. Status variables are also populated automatically when the connection is established.
+
+## RS-232 Control
+
+Arbitrary RS-232 command strings can be sent over HDBaseT to a remote device by using the "Send RS-232 Command" action. Configuration of serial baud rate, parity, etc. typically must be done in the Atlona Web UI for this action to function correctly. Please refer to the remote device's documentation for details on RS-232 setup and accepted commands. A line-ending character must be specified (either a carriage return, line feed, or both).
+
+Sending commands out of the RS-232 serial port (Euroblock connector) is not currently supported with this module. If you need to send commands via this "proxy" port, please use the Companion module "[Generic: TCP and UDP Requests](https://github.com/bitfocus/companion-module-generic-tcp-udp)", and refer to [this Atlona knowledge base article](https://support.atlona.com/hc/en-us/articles/1500000283021-General-Control-System-programming-TCP-port-9001-TCP-Proxy) to determine the appropriate TCP port to use for any given model. For example: to send commands from the RS-232 port of an AT-OME-MS42, add a new Generic TCP/UDP Request connection, enter the Target IP address of the AT-OME-MS42, enter 9002 as the Target port, and select TCP as the connection method.
 
 ## Variables
 
@@ -43,9 +49,13 @@ Input connection status, XY routing, and output enable status variables can be c
 
 All actions have been tested with the Atlona AT-OME-MS42. Other Atlona Omega series devices may work but have not been verified; please check the API for your specific device to see if the commands match.
 
-If you would like to request a specific model for integration in a future release, please submit a request [here](https://github.com/bitfocus/companion-module-atlona-omega/issues) and attach a PDF of that model's current API document to the request.
+Partial support has been implemented for the following models:
 
-RS-232 commands can be sent over HDBaseT to a remote device by using the "Send RS-232 Command" action. Configuration of serial baud rate, parity, etc. must be done in the Atlona Web UI for this action to function correctly. Please refer to the remote device's documentation for details on RS-232 setup and accepted commands. A line-ending character must be specified (either a carriage return, line feed, or both).
+- AT-OME-MS52W
+- AT-OME-PS62
+- AT-OME-SW32
+
+If you would like to request a specific model for integration in a future release, please submit a request [here](https://github.com/bitfocus/companion-module-atlona-omega/issues) and attach a PDF of that model's current API document to the request.
 
 ## Troubleshooting
 

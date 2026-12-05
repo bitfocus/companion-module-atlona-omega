@@ -13,10 +13,13 @@ See [HELP.md](./companion/HELP.md) and [LICENSE](./LICENSE)
 
 ## Long Term To-Do's
 
-- Create a dropdown to allow selection from multiple OME models (SW-32 for starters), and show/hide actions based on selection
 - Advanced actions/commands
   - IP802.1x
   - IPDHCP
   - IPStatic
   - Mreset
   - (RS-232) RepCmd, RepeatCmdTime
+
+## Branch "models"
+
+- Finish actions, variables, feedback, and presets for SW32 and PS62
